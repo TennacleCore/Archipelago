@@ -415,6 +415,8 @@ public final class Shard implements MechanicsWorld {
 
     @Override public boolean isChunkLoaded(@NotNull Point pos) { return base.isChunkLoaded(pos); }
 
+    @Override public boolean destroyed() { return destroyed; }
+
     @Override public boolean isChunkLoaded(int chunkX, int chunkZ) { return base.isChunkLoaded(chunkX, chunkZ); }
 
     @Override public @NotNull DimensionType dimension() { return base.getCachedDimensionType(); }
