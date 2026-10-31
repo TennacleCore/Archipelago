@@ -473,7 +473,8 @@ public final class Recording {
         CompoundBinaryTag.Builder segment = CompoundBinaryTag.builder().putLong("ticks", tick).put("channels", channels.build());
         List<Recorded<?>> masks = masks(pos -> masksSpooled.add(pos));
         if (!masks.isEmpty()) segment.put("masks", channelTag(Channels.BLOCKS, masks));
-        List<Replay.Bookmark> marks = List.copyOf(bookmarks.subList(marksSpooled, bookmarks.size()));
+        List<Replay.Bookmark> all = List.copyOf(bookmarks); // bookmark() appends from any thread
+        List<Replay.Bookmark> marks = all.subList(marksSpooled, all.size());
         marksSpooled += marks.size();
         if (!marks.isEmpty()) segment.put("marks", Replay.BOOKMARKS.codec().encode(Transcoder.NBT, marks).orElseThrow());
         s.append(segment.build());

@@ -6,6 +6,8 @@ import net.minestom.server.timer.Task;
 import net.minestom.server.timer.TaskSchedule;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -26,11 +28,15 @@ import java.util.function.Supplier;
  */
 final class ShardClock {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(ShardClock.class);
+    private static final long WARN_GAP_MS = 30_000;
+
     private final Shard shard;
     private final List<LongConsumer> hooks = new CopyOnWriteArrayList<>();
 
     /** Removal handle of the one underlying registration driving {@link #hooks} on the current clock. */
     private @Nullable Runnable driver;
+    private volatile long warnedAt;
 
     ShardClock(Shard shard) {
         this.shard = shard;
@@ -44,6 +50,7 @@ final class ShardClock {
 
     Runnable onTick(@NotNull LongConsumer hook) {
         synchronized (shard) {
+            if (shard.destroyed) return () -> {};
             hooks.add(hook);
             if (driver == null) driver = start();
         }
@@ -57,6 +64,17 @@ final class ShardClock {
                 }
             }
         };
+    }
+
+    /** Drops every hook and the driver: hooks nobody removed would otherwise tick a destroyed shard, and pin it, forever. */
+    void stop() {
+        synchronized (shard) {
+            hooks.clear();
+            if (driver != null) {
+                driver.run();
+                driver = null;
+            }
+        }
     }
 
     /** Moves the one registration onto the shard's current domain. Call inside the shard's own lock. */
@@ -88,7 +106,17 @@ final class ShardClock {
         return task::cancel;
     }
 
+    // a throw would end Minestom's task for good, and with it every hook's clock (a game's alarms included)
     private void fire(long tick) {
-        for (LongConsumer hook : hooks) hook.accept(tick);
+        for (LongConsumer hook : hooks) {
+            try {
+                hook.accept(tick);
+            } catch (Throwable e) {
+                long now = System.currentTimeMillis();
+                if (now - warnedAt < WARN_GAP_MS) continue;
+                warnedAt = now;
+                LOGGER.warn("shard tick hook threw at tick {} (further throws muted for 30s)", tick, e);
+            }
+        }
     }
 }

@@ -278,6 +278,10 @@ public final class Shard implements MechanicsWorld {
         return clock.onTick(hook);
     }
 
+    void stopClock() {
+        clock.stop();
+    }
+
     /** Admits {@code player}: binds them to this shard, drops any explicit {@link ShardView}, applies the member view. */
     public void join(@NotNull Player player) {
         if (destroyed) throw new IllegalStateException("shard is destroyed"); // nothing would ever evict them
@@ -520,6 +524,7 @@ public final class Shard implements MechanicsWorld {
 
 
     @Override public @NotNull CompletableFuture<Void> spawn(@NotNull Entity entity, @NotNull Pos position) {
+        if (destroyed) throw new IllegalStateException("shard is destroyed");
         entity.setTag(ENTITY_TAG, this);
         ShardView.applyViewableRule(entity);
         entities.add(entity);
@@ -707,6 +712,7 @@ public final class Shard implements MechanicsWorld {
             join(p);
             return;
         }
+        if (destroyed) throw new IllegalStateException("shard is destroyed");
         Shard from = of(entity);
         if (from == this) return;
         if (from != null) from.entities.remove(entity);

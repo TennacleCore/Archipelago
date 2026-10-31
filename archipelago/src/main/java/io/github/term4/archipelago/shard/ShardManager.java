@@ -214,5 +214,6 @@ public final class ShardManager {
             throw t;
         }
         EventDispatcher.call(new ShardDestroyEvent(shard));
+        shard.stopClock(); // after the event, so its listeners still unhook cleanly
     }
 }
