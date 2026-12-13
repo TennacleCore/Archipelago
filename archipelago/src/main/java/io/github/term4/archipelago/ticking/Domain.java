@@ -3,6 +3,7 @@ package io.github.term4.archipelago.ticking;
 import io.github.term4.archipelago.event.ticking.DomainTickEvent;
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.entity.Entity;
+import net.minestom.server.entity.Player;
 import net.minestom.server.event.ListenerHandle;
 import net.minestom.server.tag.Tag;
 import org.jetbrains.annotations.NotNull;
@@ -167,6 +168,7 @@ final class Domain {
     void tick(long time) {
         long now = ++ticks;
         if (TICK_EVENT.hasListener()) safely(() -> TICK_EVENT.call(new DomainTickEvent(handle, now)), time);
+        drainInputs(time);
         drainTasks(time);
         for (LongConsumer hook : tickHooks) safely(() -> hook.accept(now), time);
         admitArrivals();
@@ -191,6 +193,16 @@ final class Domain {
             }
             if (e.getInstance() == null) continue; // async spawn not landed yet
             safely(() -> e.tick(time), time);
+        }
+    }
+
+    // input first, as a 1.8 or modern server: a task or entity this tick sees every player's moves of this tick,
+    // not a hash-ordered half of them. Player#update drains again; a covered player skips that second pass
+    private void drainInputs(long time) {
+        for (Entity e : entities) {
+            if (!(e instanceof Player player) || e.getTag(TAG) != this || e.isRemoved()) continue;
+            if (e.getTag(MOVE) != null || e.getInstance() == null) continue;
+            safely(player::interpretPacketQueue, time);
         }
     }
 
