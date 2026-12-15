@@ -12,6 +12,7 @@ import net.minestom.server.event.player.PlayerBlockPlaceEvent;
 import net.minestom.server.event.player.PlayerPacketEvent;
 import net.minestom.server.instance.block.Block;
 import net.minestom.server.instance.block.BlockFace;
+import net.minestom.server.instance.block.BlockTags;
 import net.minestom.server.item.ItemStack;
 import net.minestom.server.item.Material;
 import net.minestom.server.network.packet.client.play.ClientPlayerBlockPlacementPacket;
@@ -54,7 +55,7 @@ class PlacementBodyCheckTest extends HeadlessServerTest {
         });
         Shard.placementBodyCheck((actor, body, block, rel, box) -> {
             if (body == actor) return false;        // Paper 1.8: the placer is excluded outright
-            if (!block.blocksMotion()) return false; // no collision box: no check for anyone
+            if (!Block.staticRegistry().getTag(BlockTags.BLOCKS_MOTION).contains(block.registryKey())) return false; // no collision box: no check for anyone
             return block.collisionShape().intersectBox(rel, box);
         });
         try {

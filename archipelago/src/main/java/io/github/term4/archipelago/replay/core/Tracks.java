@@ -7,6 +7,7 @@ import net.minestom.server.ServerFlag;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.coordinate.Vec;
 import net.minestom.server.entity.Entity;
+import net.minestom.server.network.packet.server.play.data.PositionPath;
 import org.jetbrains.annotations.Nullable;
 
 
@@ -69,7 +70,7 @@ final class Tracks {
         if (e.getInstance() == null) return;
         Pos at = e.getPosition();
         var set = new net.minestom.server.network.packet.server.play.EntityPositionSyncPacket(
-                e.getEntityId(), at, Vec.ZERO, at.yaw(), at.pitch(), false);
+                e.getEntityId(), new PositionPath.Linear(at), at.yaw(), at.pitch(), at.yaw(), false);
         for (var viewer : e.getViewers()) {
             if (everyone || Visuals.clientSinks(viewer)) viewer.sendPacket(set);
         }
@@ -96,7 +97,7 @@ final class Tracks {
                     Math.cos(yaw) * Math.cos(pitch)).mul(0.002);
         }
         var set = new net.minestom.server.network.packet.server.play.EntityPositionSyncPacket(
-                e.getEntityId(), at, Vec.ZERO, at.yaw(), at.pitch(), false);
+                e.getEntityId(), new PositionPath.Linear(at), at.yaw(), at.pitch(), at.yaw(), false);
         var still = new net.minestom.server.network.packet.server.play.EntityVelocityPacket(
                 e.getEntityId(), keep);
         for (var viewer : e.getViewers()) {

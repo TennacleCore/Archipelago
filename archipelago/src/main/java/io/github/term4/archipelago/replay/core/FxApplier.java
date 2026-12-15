@@ -60,13 +60,7 @@ final class FxApplier implements Applier<Channels.Fx> {
                 case Channels.FX_PARTICLE -> ParticlePacket.SERIALIZER.read(buffer);
                 case Channels.FX_SOUND, Channels.FX_CUE -> SoundEffectPacket.SERIALIZER.read(buffer);
                 case Channels.FX_EVENT -> WorldEventPacket.SERIALIZER.read(buffer);
-                // the modern explosion's flash+boom ride THIS packet; its knockback field must not
-                // shove replay viewers
-                case Channels.FX_EXPLOSION -> {
-                    ExplosionPacket boom = ExplosionPacket.SERIALIZER.read(buffer);
-                    yield new ExplosionPacket(boom.center(), boom.radius(), boom.blockCount(), null,
-                            boom.particle(), boom.sound(), boom.blockParticles());
-                }
+                case Channels.FX_EXPLOSION -> ExplosionPacket.SERIALIZER.read(buffer);
                 default -> null;
             };
         } catch (Exception e) {

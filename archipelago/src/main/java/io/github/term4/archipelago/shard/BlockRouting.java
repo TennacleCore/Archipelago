@@ -216,7 +216,7 @@ final class BlockRouting {
 
         boolean canPlace = switch (player.getGameMode()) {
             case SPECTATOR -> false;
-            case ADVENTURE -> held.get(DataComponents.CAN_PLACE_ON, BlockPredicates.NEVER).test(interacted);
+            case ADVENTURE -> held.get(DataComponents.CAN_PLACE_ON, BlockPredicates.NEVER).test(interacted, base.registries());
             default -> true;
         };
 
@@ -294,7 +294,7 @@ final class BlockRouting {
             return;
         }
         if (block.air()) return;
-        if (shouldPreventBreaking(player, block)) {
+        if (shouldPreventBreaking(player, block, base)) {
             resync(shard, player, pos, pos);
             return;
         }
@@ -336,11 +336,11 @@ final class BlockRouting {
     }
 
     // upstream PlayerActionListener.shouldPreventBreaking
-    private static boolean shouldPreventBreaking(Player player, Block block) {
+    private static boolean shouldPreventBreaking(Player player, Block block, Instance base) {
         ItemStack held = player.getItemInMainHand();
         return switch (player.getGameMode()) {
             case SPECTATOR -> true;
-            case ADVENTURE -> !held.get(DataComponents.CAN_BREAK, BlockPredicates.NEVER).test(block);
+            case ADVENTURE -> !held.get(DataComponents.CAN_BREAK, BlockPredicates.NEVER).test(block, base.registries());
             case CREATIVE -> {
                 Tool tool = held.get(DataComponents.TOOL);
                 yield tool != null && !tool.canDestroyBlocksInCreative();

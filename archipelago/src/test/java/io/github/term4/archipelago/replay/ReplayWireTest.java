@@ -18,7 +18,7 @@ import net.minestom.server.entity.EquipmentSlot;
 import net.minestom.server.item.ItemStack;
 import net.minestom.server.item.Material;
 import net.minestom.server.network.packet.server.play.BlockBreakAnimationPacket;
-import net.minestom.server.network.packet.server.play.EntityAnimationPacket;
+import net.minestom.server.network.packet.server.play.SwingAnimationPacket;
 import net.minestom.server.network.packet.server.play.EntityEquipmentPacket;
 import net.minestom.server.network.packet.server.play.EntityStatusPacket;
 import net.minestom.server.network.packet.server.play.EntityTeleportPacket;
@@ -487,7 +487,7 @@ class ReplayWireTest extends HeadlessServerTest {
                     "backing into a dig window re-raises the crack");
             tick(); // -> 2
             tick(); // -> 1: the swing act un-crosses
-            assertTrue(viewer.sent(EntityAnimationPacket.class).stream()
+            assertTrue(viewer.sent(SwingAnimationPacket.class).stream()
                             .anyMatch(p -> p.entityId() == ghost.getEntityId()),
                     "one-shot swings play when crossed in reverse");
             tick(); // -> 0: the dig start un-crosses

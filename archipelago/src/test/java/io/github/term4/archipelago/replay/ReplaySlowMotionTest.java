@@ -18,6 +18,7 @@ import net.minestom.server.entity.EntityType;
 import net.minestom.server.network.packet.server.play.SpawnEntityPacket;
 import net.minestom.server.network.packet.server.play.EntityEffectPacket;
 import org.junit.jupiter.api.Test;
+import net.minestom.server.network.packet.server.play.data.VecDelta;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -627,13 +628,13 @@ class ReplaySlowMotionTest extends HeadlessServerTest {
                 for (SendablePacket sp : java.util.List.copyOf(viewer.sent)) {
                     var pk = SendablePacket.extractServerPacket(ConnectionState.PLAY, sp);
                     if (pk instanceof EntityPositionPacket p && p.entityId() == id) {
-                        clientPos = clientPos.add(p.deltaX() / 4096.0, p.deltaY() / 4096.0, p.deltaZ() / 4096.0);
+                        clientPos = clientPos.add(lin(p.delta()).deltaX() / 4096.0, lin(p.delta()).deltaY() / 4096.0, lin(p.delta()).deltaZ() / 4096.0);
                     } else if (pk instanceof EntityPositionAndRotationPacket p && p.entityId() == id) {
-                        clientPos = clientPos.add(p.deltaX() / 4096.0, p.deltaY() / 4096.0, p.deltaZ() / 4096.0);
+                        clientPos = clientPos.add(lin(p.delta()).deltaX() / 4096.0, lin(p.delta()).deltaY() / 4096.0, lin(p.delta()).deltaZ() / 4096.0);
                     } else if (pk instanceof EntityTeleportPacket p && p.entityId() == id) {
                         clientPos = p.position().asPos();
                     } else if (pk instanceof EntityPositionSyncPacket p && p.entityId() == id) {
-                        clientPos = p.position().asPos();
+                        clientPos = p.position().endPosition().asPos();
                     } else if (pk instanceof EntityVelocityPacket p && p.entityId() == id) {
                         clientVel = p.velocity();
                     }
@@ -658,5 +659,9 @@ class ReplaySlowMotionTest extends HeadlessServerTest {
             if (pb != null && pb.active()) pb.halt();
             if (viewer != null) viewer.player.remove();
         }
+    }
+
+    private static VecDelta.Linear lin(VecDelta delta) {
+        return (VecDelta.Linear) delta;
     }
 }

@@ -47,7 +47,7 @@ repositories {
 }
 
 dependencies {
-    val minestomVersion = "2026.09.12-26.2"
+    val minestomVersion = "2026.12.14a-26.4"
     val junitVersion = "6.1.3"
 
     // the world seam is PROVIDED at runtime (by polyp, which embeds it, or an explicit polyp-world dep for
@@ -57,10 +57,10 @@ dependencies {
     compileOnly("net.minestom:minestom:$minestomVersion")
     compileOnly("org.slf4j:slf4j-api:2.0.18") // minestom's runtime always carries the binding
     // optional: only the polar/replay packages touch it - add polar to your app to use saves/replays
-    compileOnly("dev.hollowcube:polar:1.16.0")
+    compileOnly("dev.hollowcube:polar:1.17.0")
 
     testImplementation("net.minestom:minestom:$minestomVersion")
-    testImplementation("dev.hollowcube:polar:1.16.0")
+    testImplementation("dev.hollowcube:polar:1.17.0")
     testImplementation("com.github.luben:zstd-jni:1.5.7-16") // storage harnesses compress candidate payloads
     testImplementation("org.tinylog:tinylog-api:2.8.1")
     testImplementation("org.tinylog:tinylog-impl:2.8.1")

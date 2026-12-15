@@ -113,7 +113,7 @@ final class BasePlacement {
             canPlaceBlock = false; // Spectators can't place blocks
         } else if (player.getGameMode() == GameMode.ADVENTURE) {
             BlockPredicates placePredicate = usedItem.get(DataComponents.CAN_PLACE_ON, BlockPredicates.NEVER);
-            canPlaceBlock = placePredicate.test(interactedBlock);
+            canPlaceBlock = placePredicate.test(interactedBlock, instance.registries());
         }
 
         // Get the newly placed block position
