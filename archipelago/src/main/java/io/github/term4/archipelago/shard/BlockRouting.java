@@ -313,7 +313,12 @@ final class BlockRouting {
             EventDispatcher.call(finishEvent);
             block = finishEvent.getBlock();
         }
-        PlayerBlockBreakEvent event = new PlayerBlockBreakEvent(player, base, block, Block.AIR, pos, p.blockFace());
+        breakAs(shard, player, pos, block, p.blockFace());
+    }
+
+    /** {@code player}'s break of {@code block} at {@code pos}: the event, then the write, its physics and its fx. */
+    static void breakAs(Shard shard, Player player, BlockVec pos, Block block, BlockFace face) {
+        PlayerBlockBreakEvent event = new PlayerBlockBreakEvent(player, shard.instance(), block, Block.AIR, pos, face);
         EventDispatcher.call(event);
         if (event.isCancelled()) {
             resync(shard, player, pos, pos);

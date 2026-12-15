@@ -30,6 +30,7 @@ import net.minestom.server.instance.Instance;
 import net.minestom.server.instance.Weather;
 import net.minestom.server.instance.WorldBorder;
 import net.minestom.server.instance.block.Block;
+import net.minestom.server.instance.block.BlockFace;
 import net.minestom.server.network.packet.client.play.ClientPlayerBlockPlacementPacket;
 import net.minestom.server.network.packet.server.SendablePacket;
 import net.minestom.server.network.packet.server.ServerPacket;
@@ -410,6 +411,13 @@ public final class Shard implements MechanicsWorld {
      */
     public void pinBlock(@NotNull Point pos, @NotNull Block block) {
         blocks.pinBlock(pos, block);
+    }
+
+    @Override public void breakBlock(@NotNull Player player, @NotNull Point pos, @NotNull BlockFace face) {
+        onOwner(() -> {
+            Block block = getBlock(pos);
+            if (!block.air()) BlockRouting.breakAs(this, player, pos.asBlockVec(), block, face);
+        });
     }
 
     /** One overlay write pass, then one {@link MultiBlockChangePacket} per touched section to each block viewer. */
