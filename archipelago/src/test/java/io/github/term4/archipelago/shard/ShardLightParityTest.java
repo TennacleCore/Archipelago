@@ -56,7 +56,7 @@ class ShardLightParityTest extends HeadlessServerTest {
 
     /** Drives ticks until no new light packet arrives for a full coalescing window (+ flush slack). */
     private static void awaitQuiescent(FakePlayer viewer) {
-        int window = net.minestom.server.ServerFlag.SEND_LIGHT_AFTER_BLOCK_PLACEMENT_DELAY * 2 + 60;
+        int window = net.minestom.server.property.ServerProperties.SEND_LIGHT_AFTER_BLOCK_PLACEMENT_DELAY.get() * 2 + 60;
         long deadline = System.currentTimeMillis() + 20_000;
         int stable = 0, seen = -1;
         while (System.currentTimeMillis() < deadline && stable < window) {

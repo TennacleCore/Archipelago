@@ -1,6 +1,6 @@
 package io.github.term4.archipelago.ticking;
 
-import net.minestom.server.ServerFlag;
+import net.minestom.server.property.ServerProperties;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,7 +16,7 @@ import java.util.concurrent.locks.LockSupport;
  */
 final class DomainClock {
 
-    static final long PERIOD_NANOS = 1_000_000_000L / ServerFlag.SERVER_TICKS_PER_SECOND;
+    static final long PERIOD_NANOS = 1_000_000_000L / ServerProperties.SERVER_TICKS_PER_SECOND.get();
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DomainClock.class);
     private static final ThreadLocal<DomainClock> CURRENT = new ThreadLocal<>();

@@ -3,7 +3,7 @@ package io.github.term4.archipelago.replay.core;
 import io.github.term4.archipelago.replay.Playback;
 import io.github.term4.archipelago.replay.Visuals;
 import io.github.term4.archipelago.replay.channel.Recorded;
-import net.minestom.server.ServerFlag;
+import net.minestom.server.property.ServerProperties;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.coordinate.Vec;
 import net.minestom.server.entity.Entity;
@@ -112,7 +112,7 @@ final class Tracks {
      *  rests quiet. Only a REAL aim unfreezes (the rest-zero must leave the stuck advertisement alone). */
     static void fly(Entity e, Glide g) {
         if (e.getInstance() == null) return; // deferred: tick() re-tries once the spawn lands
-        Vec want = g.step().mul(ServerFlag.SERVER_TICKS_PER_SECOND);
+        Vec want = g.step().mul(ServerProperties.SERVER_TICKS_PER_SECOND.get());
         boolean aims = want.length() > 0.02;
         if (!aims && e.getVelocity().sub(want).length() <= 0.02) return;
         if (aims) Visuals.freezeArrow(e, false);

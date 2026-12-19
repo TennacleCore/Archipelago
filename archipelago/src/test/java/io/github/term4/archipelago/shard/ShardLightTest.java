@@ -2,7 +2,7 @@ package io.github.term4.archipelago.shard;
 
 import io.github.term4.archipelago.testsupport.BlockWire;
 import io.github.term4.archipelago.testsupport.FakePlayer;
-import net.minestom.server.ServerFlag;
+import net.minestom.server.property.ServerProperties;
 import io.github.term4.archipelago.testsupport.HeadlessServerTest;
 import net.minestom.server.coordinate.Vec;
 import net.minestom.server.instance.block.Block;
@@ -118,7 +118,7 @@ class ShardLightTest extends HeadlessServerTest {
             shard.join(viewer.player);
             viewer.sent.clear();
             shard.setBlock(new Vec(3100, 30, 3100), Block.GLOWSTONE);
-            for (int i = 0; i < ServerFlag.SEND_LIGHT_AFTER_BLOCK_PLACEMENT_DELAY + 5; i++) tick();
+            for (int i = 0; i < ServerProperties.SEND_LIGHT_AFTER_BLOCK_PLACEMENT_DELAY.get() + 5; i++) tick();
             LockSupport.parkNanos(100_000_000);
             assertTrue(viewer.sent(UpdateLightPacket.class).isEmpty(), "relight is opt-in");
         } finally {

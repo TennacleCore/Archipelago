@@ -1,7 +1,7 @@
 package io.github.term4.archipelago.shard;
 
 import net.kyori.adventure.key.Key;
-import net.minestom.server.ServerFlag;
+import net.minestom.server.property.ServerProperties;
 import net.minestom.server.collision.Shape;
 import net.minestom.server.coordinate.BlockVec;
 import net.minestom.server.coordinate.CoordConversion;
@@ -48,7 +48,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 final class ShardLight implements ShardLighting {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ShardLight.class);
-    private static final int DELAY = ServerFlag.SEND_LIGHT_AFTER_BLOCK_PLACEMENT_DELAY;
+    private static final int DELAY = ServerProperties.SEND_LIGHT_AFTER_BLOCK_PLACEMENT_DELAY.get();
     /** Sustained building re-arms the delay like vanilla, but never past this - light must land mid-game too. */
     private static final int MAX_DEFER = DELAY * 2;
 
