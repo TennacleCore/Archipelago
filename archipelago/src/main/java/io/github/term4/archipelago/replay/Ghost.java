@@ -5,6 +5,7 @@ import net.minestom.server.entity.EntityType;
 import net.minestom.server.entity.GameMode;
 import net.minestom.server.entity.Player;
 import net.minestom.server.entity.damage.Damage;
+import net.minestom.server.event.entity.EntityDamageEvent;
 import net.minestom.server.entity.metadata.avatar.PlayerMeta;
 import net.minestom.server.network.packet.server.SendablePacket;
 import net.minestom.server.network.packet.server.play.EntityEquipmentPacket;
@@ -47,6 +48,8 @@ public final class Ghost extends DomainLivingEntity {
                  @Nullable Component listName) {
         super(EntityType.PLAYER);
         this.name = name;
+        // the recorded hurt sound already plays; a non-Player body adds entity.generic.hurt, a wrong second sound on 1.8
+        eventNode().addListener(EntityDamageEvent.class, e -> e.setSound(null));
         // the track's relative stream is authoritative; the scheduled ABSOLUTE sync lands instantly against
         // the client's 3-tick player interpolation - a periodic catch-up snap (the slow-mo breathing cycle)
         setSynchronizationTicks(SYNC_TICKS);
